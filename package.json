@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test modules/working-hours/tests/*.test.js",
+    "working-hours": "node modules/working-hours/server.js",
     "server": "node --env-file-if-exists=.env server/index.mjs",
     "migrate": "node --env-file-if-exists=.env server/migrate.mjs",
     "test:server": "node --env-file-if-exists=.env --test \"server/**/*.test.mjs\" \"lib/**/*.test.mjs\""

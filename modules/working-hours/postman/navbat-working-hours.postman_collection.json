@@ -1,0 +1,128 @@
+{
+  "info": {
+    "name": "Navbat - Working Hours (Module 5)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4005" },
+    { "key": "staffId", "value": "1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Set working hours",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schedule\": [\n    { \"weekday\": 1, \"start_time\": \"09:00\", \"end_time\": \"18:00\" },\n    { \"weekday\": 2, \"start_time\": \"09:00\", \"end_time\": \"18:00\" }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/staff/{{staffId}}/working-hours"
+      }
+    },
+    {
+      "name": "Get working hours and days off",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/staff/{{staffId}}/working-hours"
+      }
+    },
+    {
+      "name": "Add day off",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"date\": \"2026-12-25\" }"
+        },
+        "url": "{{baseUrl}}/api/staff/{{staffId}}/days-off"
+      }
+    },
+    {
+      "name": "Validation error - invalid weekday",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"schedule\": [{ \"weekday\": 7, \"start_time\": \"09:00\", \"end_time\": \"18:00\" }] }"
+        },
+        "url": "{{baseUrl}}/api/staff/{{staffId}}/working-hours"
+      }
+    },
+    {
+      "name": "Validation error - start after end",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"schedule\": [{ \"weekday\": 1, \"start_time\": \"18:00\", \"end_time\": \"09:00\" }] }"
+        },
+        "url": "{{baseUrl}}/api/staff/{{staffId}}/working-hours"
+      }
+    },
+    {
+      "name": "Conflict - overlapping intervals",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"schedule\": [{ \"weekday\": 1, \"start_time\": \"09:00\", \"end_time\": \"13:00\" }, { \"weekday\": 1, \"start_time\": \"12:00\", \"end_time\": \"18:00\" }] }"
+        },
+        "url": "{{baseUrl}}/api/staff/{{staffId}}/working-hours"
+      }
+    },
+    {
+      "name": "Conflict - duplicate day off",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"date\": \"2026-12-25\" }"
+        },
+        "url": "{{baseUrl}}/api/staff/{{staffId}}/days-off"
+      }
+    },
+    {
+      "name": "Validation error - invalid date",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"date\": \"2026-02-30\" }"
+        },
+        "url": "{{baseUrl}}/api/staff/{{staffId}}/days-off"
+      }
+    }
+  ]
+}

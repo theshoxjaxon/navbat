@@ -1,5 +1,6 @@
 import express from "express";
 import { authRouter } from "./auth/routes.mjs";
+import { workingHoursRouter } from "./working-hours/routes.mjs";
 import { telegramRouter } from "./telegram/index.mjs";
 
 for (const key of ["DATABASE_URL", "JWT_SECRET", "JWT_REFRESH_SECRET"])
@@ -20,6 +21,7 @@ app.use((req, res, next) => {
 app.use(express.json());
 
 app.use("/api/auth", authRouter);
+app.use("/api", workingHoursRouter);
 app.use("/api/telegram", telegramRouter);
 
 app.use((req, res) => res.status(404).json({ error: "Topilmadi" }));
