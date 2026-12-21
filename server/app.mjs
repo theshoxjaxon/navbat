@@ -3,6 +3,7 @@ import { authRouter } from "./auth/routes.mjs";
 import { workingHoursRouter } from "./working-hours/routes.mjs";
 import { telegramRouter } from "./telegram/index.mjs";
 import { dashboardRouter } from "./dashboard/routes.mjs";
+import { bookingsRouter, ownerRouter } from "./bookings/routes.mjs";
 
 for (const key of ["DATABASE_URL", "JWT_SECRET", "JWT_REFRESH_SECRET"])
   if (!process.env[key]) throw new Error(`${key} is not set (see .env.example)`);
@@ -25,6 +26,8 @@ app.use("/api/auth", authRouter);
 app.use("/api", workingHoursRouter);
 app.use("/api/telegram", telegramRouter);
 app.use("/api/owner", dashboardRouter);
+app.use("/api/owner", ownerRouter);
+app.use("/api", bookingsRouter);
 
 app.use((req, res) => res.status(404).json({ error: "Topilmadi" }));
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

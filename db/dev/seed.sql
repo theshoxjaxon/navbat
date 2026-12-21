@@ -13,7 +13,7 @@
 -- so "today" and "this week" always have data.
 -- ============================================================================
 
-TRUNCATE bookings, staff, services, businesses, users RESTART IDENTITY CASCADE;
+TRUNCATE bookings, working_hours, days_off, staff, services, businesses, users RESTART IDENTITY CASCADE;
 
 INSERT INTO users (full_name, phone, password_hash, role) VALUES
   ('Aziz Karimov',     '+998901110001', '$2b$10$neRJDpKsWygfWwkGHkSIR.p8k/PDLsElFzl3iVdU9znbiqucz5qr2', 'owner'),
@@ -67,3 +67,7 @@ FROM (VALUES
   (6, 4, 5, date_trunc('week', now()) + interval '1 day',   'completed')
 ) AS v(client_id, staff_id, service_id, start_at, status)
 JOIN services s ON s.id = v.service_id;
+
+-- Everyone works Mon–Sat 09:00–18:00 so slots show up in the booking page.
+INSERT INTO working_hours (staff_id, weekday, start_time, end_time)
+SELECT st.id, d, '09:00', '18:00' FROM staff st, generate_series(1, 6) d;

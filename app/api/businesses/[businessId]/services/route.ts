@@ -1,4 +1,5 @@
 import { getPool } from "@/lib/db";
+import { denyUnlessOwner } from "@/lib/server-auth";
 
 type ServiceRow = {
   id: string;
@@ -63,6 +64,8 @@ export async function POST(
   if (!/^\d+$/.test(businessId)) {
     return Response.json({ error: "Biznes ID noto‘g‘ri." }, { status: 400 });
   }
+  const denied = await denyUnlessOwner(request, businessId);
+  if (denied) return denied;
   let body: unknown;
   try {
     body = await request.json();

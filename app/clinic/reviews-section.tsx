@@ -122,15 +122,6 @@ export default function ReviewsSection() {
 
   return (
     <main className="page-shell clinic-page">
-      <header className="topbar">
-        <a className="brand" href="#top" aria-label="Navbat bosh sahifa">
-          <span className="brand-mark">n.</span><span>navbat</span>
-        </a>
-        <nav className="top-nav" aria-label="Asosiy navigatsiya">
-          <a href="#clinic">Klinikalar</a><a href="#doctors">Shifokorlar</a><a href="#reviews">Sharhlar</a>
-        </nav>
-        <button className="profile-button" type="button" aria-label="Profil">SI</button>
-      </header>
 
       <div className="content" id="top">
         <div className="breadcrumbs"><a href="#clinic">Klinikalar</a><span>/</span><a href="#clinic">Stomatologiya</a><span>/</span><span>Sadaf Dental Clinic</span></div>

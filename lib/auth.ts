@@ -14,18 +14,25 @@ export class ApiError extends Error {
   }
 }
 
+export const AUTH_EVENT = "navbat-auth"; // fired on login/logout so the nav re-checks the session
+const notify = () => window.dispatchEvent(new Event(AUTH_EVENT));
+
 function saveTokens({ accessToken, refreshToken }: AuthResponse) {
   localStorage.setItem(ACCESS, accessToken);
   localStorage.setItem(REFRESH, refreshToken);
+  notify();
 }
 
 export function logout() {
   localStorage.removeItem(ACCESS);
   localStorage.removeItem(REFRESH);
+  notify();
 }
 
-async function request<T>(path: string, init: RequestInit = {}, token?: string | null): Promise<T> {
-  const res = await fetch(API_URL + path, {
+export const hasToken = () => typeof window !== "undefined" && !!localStorage.getItem(ACCESS);
+
+async function request<T>(path: string, init: RequestInit = {}, token?: string | null, base = API_URL): Promise<T> {
+  const res = await fetch(base + path, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -52,9 +59,9 @@ export async function register(input: { full_name: string; phone: string; passwo
 }
 
 /** Authenticated request; on 401 tries the refresh token once, then logs out. */
-export async function authFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function authFetch<T>(path: string, init: RequestInit = {}, base = API_URL): Promise<T> {
   try {
-    return await request<T>(path, init, localStorage.getItem(ACCESS));
+    return await request<T>(path, init, localStorage.getItem(ACCESS), base);
   } catch (err) {
     const refreshToken = localStorage.getItem(REFRESH);
     if (!(err instanceof ApiError) || err.status !== 401 || !refreshToken) throw err;
@@ -64,7 +71,7 @@ export async function authFetch<T>(path: string, init: RequestInit = {}): Promis
       logout();
       throw err;
     }
-    return request<T>(path, init, localStorage.getItem(ACCESS));
+    return request<T>(path, init, localStorage.getItem(ACCESS), base);
   }
 }
 

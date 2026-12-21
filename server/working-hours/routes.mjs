@@ -21,6 +21,19 @@ const validateDate = (value) => {
     date.getUTCDate() === day;
 };
 
+
+// Owners may only edit staff of their own businesses (admins: any). 404 for unknown staff.
+const ownsStaff = async (req, res, next) => {
+  const staffId = validateStaffId(req.params.staffId);
+  if (!staffId) return res.status(400).json({ error: "staffId must be a positive integer" });
+  const { rows } = await pool.query(
+    "SELECT bz.owner_id FROM staff st JOIN businesses bz ON bz.id = st.business_id WHERE st.id = $1", [staffId]);
+  if (!rows[0]) return res.status(404).json({ error: "Staff not found" });
+  if (req.user.role !== "admin" && rows[0].owner_id !== req.user.id)
+    return res.status(403).json({ error: "Ruxsat yo'q" });
+  next();
+};
+
 export function validateSchedule(schedule) {
   if (!Array.isArray(schedule)) return "Schedule must be an array";
 
@@ -50,6 +63,7 @@ workingHoursRouter.put(
   "/staff/:staffId/working-hours",
   authRequired,
   requireRole("owner", "admin"),
+  ownsStaff,
   async (req, res) => {
     const staffId = validateStaffId(req.params.staffId);
     if (!staffId) return res.status(400).json({ error: "staffId must be a positive integer" });
@@ -114,6 +128,7 @@ workingHoursRouter.post(
   "/staff/:staffId/days-off",
   authRequired,
   requireRole("owner", "admin"),
+  ownsStaff,
   async (req, res) => {
     const staffId = validateStaffId(req.params.staffId);
     if (!staffId) return res.status(400).json({ error: "staffId must be a positive integer" });
@@ -135,5 +150,22 @@ workingHoursRouter.post(
       if (error.code === "23505") return res.status(409).json({ error: "Day off already exists" });
       throw error;
     }
+  }
+);
+
+workingHoursRouter.delete(
+  "/staff/:staffId/days-off/:date",
+  authRequired,
+  requireRole("owner", "admin"),
+  ownsStaff,
+  async (req, res) => {
+    if (!validateDate(req.params.date))
+      return res.status(400).json({ error: "date must use valid YYYY-MM-DD format" });
+    const result = await pool.query(
+      "DELETE FROM days_off WHERE staff_id = $1 AND date = $2::date",
+      [validateStaffId(req.params.staffId), req.params.date]
+    );
+    if (result.rowCount === 0) return res.status(404).json({ error: "Day off not found" });
+    res.status(200).json({ date: req.params.date });
   }
 );

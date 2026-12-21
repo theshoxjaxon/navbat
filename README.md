@@ -1,5 +1,36 @@
 # Navbat
 
+Navbat helps people find businesses, book a time with a staff member, and manage bookings.
+
+## Quick start (everything)
+
+```bash
+npm install
+cp .env.example .env && cp .env.example .env.local   # fill DATABASE_URL + the two JWT secrets
+npm run migrate        # businesses, services, users, staff, bookings, working hours, telegram
+npm run db:seed        # optional, local only: demo businesses + bookings (wipes tables!)
+npm run server         # Express API   -> http://localhost:4000
+npm run dev            # Next.js app   -> http://localhost:3000 (3001 if 3000 is busy; set CORS_ORIGIN to match)
+npm run test:server    # needs a migrated + freshly seeded DB
+```
+
+Demo logins after `npm run db:seed` (password `parol123`): owner `+998901110001`, client `+998901110003`.
+
+| Page | Who | What |
+|---|---|---|
+| `/` | everyone | search businesses → `/business/:id` |
+| `/book?business=ID` | client (login) | pick service, staff, date, free slot → booking |
+| `/bookings` | client | my bookings, cancel |
+| `/owner` | owner/admin | businesses, staff, services, confirm/complete/cancel bookings |
+| `/working-hours` | owner/admin | weekly hours + days off per staff member |
+| `/dashboard` | owner | today's bookings, weekly revenue, top service |
+| `/clinic` | everyone | dental clinic reviews page |
+
+`backend/` is a standalone NestJS staff-slots service from an earlier PR. The app no longer uses it:
+slot generation now lives in `server/bookings/slots.mjs` on the shared Postgres schema.
+
+## Business search
+
 Navbat helps people find businesses by name, category, and district.
 
 ## Local setup

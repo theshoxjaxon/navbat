@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getMe, logout, type User } from "@/lib/auth";
 import TelegramLink from "./TelegramLink";
+
+const ROLE: Record<string, string> = { client: "Mijoz", owner: "Biznes egasi", admin: "Administrator" };
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -13,20 +16,29 @@ export default function ProfilePage() {
     getMe().then(setUser, () => router.replace("/login"));
   }, [router]);
 
-  if (!user) return <main className="flex flex-1 items-center justify-center p-6">Yuklanmoqda...</main>;
+  if (!user) return <main className="app-page"><p className="empty">Yuklanmoqda…</p></main>;
+  const isOwner = user.role !== "client";
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold">{user.full_name}</h1>
-      <dl className="grid grid-cols-2 gap-2 text-sm">
-        <dt>Telefon</dt><dd>{user.phone}</dd>
-        <dt>Rol</dt><dd>{user.role}</dd>
-      </dl>
-      <TelegramLink />
-      <button
-        onClick={() => { logout(); router.push("/login"); }}
-        className="rounded border px-3 py-2"
-      >
+    <main className="app-page" style={{ maxWidth: 560 }}>
+      <h1>{user.full_name}</h1>
+      <p className="lead">{ROLE[user.role] ?? user.role} · {user.phone}</p>
+
+      <div className="panel">
+        <h2>Tezkor havolalar</h2>
+        <div className="row-actions" style={{ flexWrap: "wrap" }}>
+          <Link className="btn btn-ghost" href="/bookings">Bronlarim</Link>
+          <Link className="btn btn-ghost" href="/book">Yangi bron</Link>
+          {isOwner && <Link className="btn btn-ghost" href="/owner">Boshqaruv</Link>}
+          {isOwner && <Link className="btn btn-ghost" href="/dashboard">Dashboard</Link>}
+        </div>
+      </div>
+
+      <div className="panel">
+        <TelegramLink />
+      </div>
+
+      <button className="btn btn-ghost" style={{ marginTop: 18 }} onClick={() => { logout(); router.push("/"); }}>
         Chiqish
       </button>
     </main>

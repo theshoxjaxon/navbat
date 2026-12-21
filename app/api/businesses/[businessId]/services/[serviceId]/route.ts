@@ -1,4 +1,5 @@
 import { getPool } from "@/lib/db";
+import { denyUnlessOwner } from "@/lib/server-auth";
 
 type ServiceRow = {
   id: string;
@@ -65,6 +66,8 @@ export async function PUT(
   if (!/^\d+$/.test(businessId) || !/^\d+$/.test(serviceId)) {
     return Response.json({ error: "ID noto‘g‘ri." }, { status: 400 });
   }
+  const denied = await denyUnlessOwner(request, businessId);
+  if (denied) return denied;
   let body: unknown;
   try {
     body = await request.json();
@@ -102,13 +105,15 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ businessId: string; serviceId: string }> },
 ) {
   const { businessId, serviceId } = await params;
   if (!/^\d+$/.test(businessId) || !/^\d+$/.test(serviceId)) {
     return Response.json({ error: "ID noto‘g‘ri." }, { status: 400 });
   }
+  const denied = await denyUnlessOwner(request, businessId);
+  if (denied) return denied;
   try {
     const pool = getPool();
     const { rowCount } = await pool.query(

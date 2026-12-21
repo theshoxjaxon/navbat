@@ -1007,3 +1007,125 @@ a {
     animation: none;
   }
 }
+
+/* ---- shared site navigation ---- */
+.site-nav {
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.site-nav-inner {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  min-height: 68px;
+}
+
+.site-nav-links {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+
+.site-nav-links a,
+.site-nav-user a,
+.site-nav-user button {
+  border-radius: 8px;
+  color: #45554c;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 4px;
+  transition: color 0.15s;
+}
+
+.site-nav-links a:hover,
+.site-nav-user a:hover,
+.site-nav-user button:hover {
+  color: var(--green);
+}
+
+.site-nav-links a[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 var(--green);
+  color: var(--green);
+}
+
+.site-nav-user {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+}
+
+.site-nav-user button {
+  background: none;
+  border: 0;
+}
+
+.site-nav-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-nav-user a.site-nav-cta {
+  background: var(--green);
+  color: #fff;
+  padding: 9px 16px;
+}
+
+.site-nav-user a.site-nav-cta:hover {
+  background: #11613f;
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .site-nav-inner { padding-bottom: 8px; padding-top: 8px; }
+  .site-nav-links { flex-basis: 100%; order: 3; }
+  .site-nav-user { margin-left: auto; }
+}
+
+/* ---- shared page + form primitives for logged-in pages ---- */
+.app-page { margin: 0 auto; max-width: 1000px; padding: 40px 28px 72px; width: 100%; }
+.app-page h1 { font-size: 30px; font-weight: 750; letter-spacing: -1px; margin: 0 0 6px; }
+.app-page .lead { color: var(--muted); margin: 0 0 28px; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.panel + .panel { margin-top: 18px; }
+.panel h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; margin: 0 0 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { color: #45554c; font-size: 12px; font-weight: 650; }
+.field input, .field select, .field textarea {
+  background: #fff; border: 1px solid #d9e1db; border-radius: 9px; height: 42px; padding: 0 12px; width: 100%;
+}
+.field input:focus, .field select:focus { border-color: var(--green); outline: 2px solid rgb(24 118 79 / 18%); }
+.form-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.btn { align-items: center; background: var(--green); border: 0; border-radius: 9px; color: #fff; display: inline-flex; font-size: 14px; font-weight: 650; gap: 8px; height: 42px; justify-content: center; padding: 0 18px; }
+.btn:hover:not(:disabled) { background: #11613f; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-ghost { background: #fff; border: 1px solid #d9e1db; color: #34453b; }
+.btn-ghost:hover:not(:disabled) { background: #f1f5f2; }
+.btn-danger { background: #fff; border: 1px solid #efc7c4; color: #b3342c; }
+.btn-danger:hover:not(:disabled) { background: #fdf2f1; }
+.btn-sm { font-size: 13px; height: 34px; padding: 0 12px; }
+.notice { border-radius: 9px; font-size: 14px; margin: 0 0 14px; padding: 10px 14px; }
+.notice-ok { background: #e8f5ee; color: #14633f; }
+.notice-err { background: #fdf0ef; color: #a52d26; }
+.row-list { display: flex; flex-direction: column; }
+.row-item { align-items: center; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; padding: 14px 0; }
+.row-item:first-child { border-top: 0; }
+.row-main { display: flex; flex-direction: column; gap: 3px; }
+.row-main small { color: var(--muted); }
+.row-actions { display: flex; gap: 8px; }
+.badge { border-radius: 20px; display: inline-block; font-size: 12px; font-weight: 650; padding: 3px 10px; }
+.badge-pending { background: #fff4de; color: #8a5a00; }
+.badge-confirmed { background: #e3f1ff; color: #145a9c; }
+.badge-completed { background: #e8f5ee; color: #14633f; }
+.badge-cancelled { background: #f1f1f1; color: #666; }
+.empty { color: var(--muted); padding: 18px 0; text-align: center; }
+.control { background: #fff; border: 1px solid #d9e1db; border-radius: 9px; height: 42px; padding: 0 10px; }
+.control:focus { border-color: var(--green); outline: 2px solid rgb(24 118 79 / 18%); }

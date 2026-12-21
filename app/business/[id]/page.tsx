@@ -1,6 +1,7 @@
 import { getPool } from "@/lib/db";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 type Business = {
   id: string;
@@ -21,11 +22,18 @@ type Service = {
   created_at: string;
 };
 
-export default async function BusinessPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+type Props = { params: Promise<{ id: string }> };
+
+// Cache Components: request-time data (params + DB) must sit behind Suspense so the shell can prerender.
+export default function BusinessPage({ params }: Props) {
+  return (
+    <Suspense fallback={<main className="page-container"><p style={{ padding: "48px 0" }}>Yuklanmoqda…</p></main>}>
+      <BusinessContent params={params} />
+    </Suspense>
+  );
+}
+
+async function BusinessContent({ params }: Props) {
   const { id } = await params;
   if (!/^\d+$/.test(id)) {
     notFound();
@@ -56,27 +64,13 @@ export default async function BusinessPage({
 
   return (
     <main>
-      <header className="site-header">
-        <div className="page-container header-content">
-          <Link className="brand" href="/" aria-label="Navbat bosh sahifasi">
-            <span className="brand-mark" aria-hidden="true">
-              n
-            </span>
-            <span>navbat</span>
-          </Link>
-          <Link className="header-link" href="/">
-            Orqaga
-            <span aria-hidden="true">←</span>
-          </Link>
-        </div>
-      </header>
-
       <section className="results-section page-container">
         <div className="results-heading">
           <div>
             <span className="section-eyebrow">XIZMATLAR</span>
             <h1>{business.name}</h1>
           </div>
+          <Link className="btn" href={`/book?business=${business.id}`}>Bron qilish ↗</Link>
         </div>
 
         {(business.category || business.district || business.address) && (
@@ -103,7 +97,7 @@ export default async function BusinessPage({
             Xizmatlar va narxlar
           </h2>
           {services.length === 0 ? (
-            <p style={{ color: "#6f7a74" }}>Ushun biznes hali xizmat qo‘shmagan.</p>
+            <p style={{ color: "#6f7a74" }}>Bu biznes hali xizmat qo‘shmagan.</p>
           ) : (
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>

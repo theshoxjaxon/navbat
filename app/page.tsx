@@ -125,25 +125,6 @@ export default function Home() {
 
   return (
     <main>
-      <header className="site-header">
-        <div className="page-container header-content">
-          <Link className="brand" href="/" aria-label="Navbat bosh sahifasi">
-            <span className="brand-mark" aria-hidden="true">
-              n
-            </span>
-            <span>navbat</span>
-          </Link>
-          <a className="header-link" href="#businesses">
-            Bizneslarni ko‘rish
-            <span aria-hidden="true">↗</span>
-          </a>
-          <Link className="header-link" href="/booking">
-            Vaqt tanlash
-            <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </header>
-
       <section className="hero">
         <div className="page-container hero-content">
           <div className="hero-copy">
