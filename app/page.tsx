@@ -283,9 +283,10 @@ export default function Home() {
 
         {!isLoading && !error && results.data.length > 0 && (
           <>
-            <div className="business-grid">
-              {results.data.map((business) => (
-                <article className="business-card" key={business.id}>
+                <div className="business-grid">
+                  {results.data.map((business) => (
+                    <Link key={business.id} href={`/business/${business.id}`}>
+                      <article className="business-card">
                   <div className="business-card-top">
                     <span className="business-avatar" aria-hidden="true">
                       {business.name.slice(0, 1).toLocaleUpperCase()}
@@ -322,7 +323,8 @@ export default function Home() {
                     </p>
                   )}
                 </article>
-              ))}
+                    </Link>
+                  ))}
             </div>
 
             <nav aria-label="Sahifalash" className="pagination">
