@@ -18,16 +18,19 @@ const post = (path, body) =>
 const get = (path, token) => fetch(base + path, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
 
 test("auth flow: 201 / 400 / 409 / 401 / 200 / 403", async () => {
-  const user = { full_name: "Test User", phone, password: "secret123" };
+  const user = { full_name: "Test User", phone, password: "cat river moon" };
   assert.equal((await post("/register", { ...user, phone: "bad" })).status, 400);
   assert.equal((await post("/register", { ...user, role: "admin" })).status, 400);
+  const weak = await post("/register", { ...user, password: "qwerty123" });
+  assert.equal(weak.status, 400);
+  assert.equal((await weak.json()).errors.password, "Thrown out: too common. Try 3 or 4 words.");
   const reg = await post("/register", user);
   assert.equal(reg.status, 201);
   assert.equal((await reg.json()).user.role, "client");
   assert.equal((await post("/register", user)).status, 409);
 
   assert.equal((await post("/login", { phone, password: "wrong" })).status, 401);
-  const login = await post("/login", { phone, password: "secret123" });
+  const login = await post("/login", { phone, password: "cat river moon" });
   assert.equal(login.status, 200);
   const { accessToken, refreshToken, user: me } = await login.json();
   assert.equal(me.password_hash, undefined);

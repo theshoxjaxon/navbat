@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { pool } from "../db.mjs";
 import { authRequired, requireRole } from "./middleware.mjs";
+import { checkPassword } from "../../lib/password-strength.mjs";
 
 const PUBLIC_FIELDS = "id, full_name, phone, role, created_at";
 const PHONE_RE = /^\+?\d{9,15}$/;
@@ -33,9 +34,10 @@ authRouter.post("/register", async (req, res) => {
   const errors = {};
   if (name.length < 2 || name.length > 100) errors.full_name = "2-100 belgi bo'lishi kerak";
   if (!PHONE_RE.test(phone)) errors.phone = "Telefon formati: +998901234567";
+  const strength = checkPassword(password);
   // bcrypt only uses the first 72 bytes.
-  if (typeof password !== "string" || password.length < 6 || Buffer.byteLength(password) > 72)
-    errors.password = "Parol 6-72 belgi bo'lishi kerak";
+  if (typeof password === "string" && Buffer.byteLength(password) > 72) errors.password = "Parol 72 baytdan oshmasin";
+  else if (strength.level !== "strong") errors.password = strength.thrown || strength.hint;
   if (!SELF_ROLES.includes(role)) errors.role = "Rol: client yoki owner";
   if (Object.keys(errors).length) return res.status(400).json({ error: "Validatsiya xatosi", errors });
 
