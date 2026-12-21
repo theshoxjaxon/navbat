@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS working_hours (
   id BIGSERIAL PRIMARY KEY,
-  staff_id BIGINT NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+  staff_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   weekday SMALLINT NOT NULL CHECK (weekday BETWEEN 0 AND 6),
   start_time TIME NOT NULL,
   end_time TIME NOT NULL,
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS working_hours (
 
 CREATE TABLE IF NOT EXISTS days_off (
   id BIGSERIAL PRIMARY KEY,
-  staff_id BIGINT NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+  staff_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   date DATE NOT NULL,
   CONSTRAINT days_off_unique_staff_date UNIQUE (staff_id, date)
 );

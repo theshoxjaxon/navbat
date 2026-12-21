@@ -17,7 +17,7 @@ export default function WorkingHoursPage() {
   const [loadedDaysOff, setLoadedDaysOff] = useState<string[]>([]);
   const [message, setMessage] = useState("");
 
-  const apiUrl = process.env.NEXT_PUBLIC_WORKING_HOURS_API_URL || "http://localhost:4005";
+  const apiUrl = process.env.NEXT_PUBLIC_WORKING_HOURS_API_URL || "http://localhost:4000";
 
   async function apiRequest(path: string, method: string, body?: object) {
     const response = await fetch(`${apiUrl}${path}`, {

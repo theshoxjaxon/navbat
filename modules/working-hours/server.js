@@ -1,8 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-require("dotenv").config();
-
 const express = require("express");
-const cors = require("cors");
 const jwt = require("jsonwebtoken");
 const { Pool } = require("pg");
 
@@ -11,7 +8,6 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-app.use(cors());
 app.use(express.json());
 
 function authMiddleware(req, res, next) {
