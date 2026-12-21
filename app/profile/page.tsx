@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getMe, logout, type User } from "@/lib/auth";
+import TelegramLink from "./TelegramLink";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export default function ProfilePage() {
         <dt>Telefon</dt><dd>{user.phone}</dd>
         <dt>Rol</dt><dd>{user.role}</dd>
       </dl>
+      <TelegramLink />
       <button
         onClick={() => { logout(); router.push("/login"); }}
         className="rounded border px-3 py-2"
