@@ -118,7 +118,7 @@ export default function BookingSlots({
   const visibleLoading = hasValidIds && loading;
 
   return (
-    <main className="booking-shell">
+    <main className="booking-shell" lang="ru">
       <header className="topbar">
         <Link className="brand" href="/" aria-label="Navbat — главная">
           <span className="brand-mark">n</span>

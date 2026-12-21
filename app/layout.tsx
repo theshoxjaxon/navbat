@@ -13,14 +13,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Navbat — запись онлайн",
-  description: "Выберите свободное время и запишитесь онлайн в Ташкенте.",
+  title: "Navbat — kerakli biznesni toping",
+  description:
+    "Shaharingizdagi bizneslarni qidiring, filtrlang va bahosi bo‘yicha saralang.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="ru"
+      lang="uz"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
