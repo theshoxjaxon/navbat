@@ -1,39 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Navbat
 
-## Getting Started
+Navbat helps people find businesses by name, category, and district.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env.local` and set `DATABASE_URL` to your PostgreSQL connection string.
+3. Apply the database migration:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```powershell
+   psql "postgresql://postgres:password@localhost:5432/navbat" -f db/migrations/001_create_businesses.sql
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   The database user must be allowed to enable the PostgreSQL `pg_trgm` extension.
+4. Add business records to the `businesses` table.
+5. Start the app with `npm run dev`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Business search API
 
-## Learn More
+`GET /api/businesses?q=&category=&district=&sort=rating&page=1&limit=10`
 
-To learn more about Next.js, take a look at the following resources:
+- `q` searches business names, descriptions, and addresses with `ILIKE`.
+- `category` and `district` are case-insensitive exact-match filters.
+- `sort` accepts `rating`, `name`, or `newest`.
+- `page` starts at 1; `limit` defaults to 10 and is capped at 50.
+- The response shape is `{ "data": [], "total": 0, "page": 1 }`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The migration adds trigram indexes for text search and indexes for category,
+district, rating, and creation date.
 
 ## Auth (autentifikatsiya va rollar)
 
@@ -62,6 +56,7 @@ npm run test:server         # integratsiya testi (migratsiya qilingan DB kerak)
 
 - Rollar: `client` (default), `owner`, `admin`. Ro'yxatdan o'tishda faqat `client`/`owner` tanlanadi; `admin` faqat DB orqali beriladi:
   `UPDATE users SET role = 'admin' WHERE phone = '+998...';`
+- Parol qoidasi (`lib/password-strength.mjs`, frontend va backend bir xil): kuchli = oddiy pattern emas **va** 15+ belgi yoki 3+ so'z. Zaif parol → `400`, `errors.password` da xabar.
 - Access token 15 daqiqa, refresh token 7 kun (`JWT_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`).
 - Postman: `docs/postman/auth.json`.
 
@@ -74,3 +69,34 @@ router.get("/my-bookings", authRequired, handler);                        // 401
 router.post("/services", authRequired, requireRole("owner", "admin"), h); // 403 boshqa rol
 // handler ichida: req.user = { id, role }
 ```
+
+## Telegram bildirishnomalar (modul 11)
+
+`server/telegram/`. `.env` ga qo'shing (token faqat `.env` da):
+
+```
+TELEGRAM_BOT_TOKEN=          # BotFather; bo'sh bo'lsa xabarlar konsolga chiqadi
+TELEGRAM_BOT_USERNAME=       # ixtiyoriy
+WEBHOOK_URL=                 # hostingda; bo'sh bo'lsa long polling
+TELEGRAM_WEBHOOK_SECRET=
+REMINDER_MINUTES_BEFORE=60
+```
+
+1. Foydalanuvchi `/profile` → "Telegram'ni ulash" → kod oladi → botga `/start KOD` → `chat_id` saqlanadi.
+2. Yangi / bekor qilingan bron haqida biznes egasiga xabar. Bron moduli chaqiradi:
+   ```js
+   import { notifyBookingCreated, notifyBookingCancelled } from "../telegram/index.mjs";
+   await notifyBookingCreated(booking.id);
+   await notifyBookingCancelled(booking.id, "client"); // yoki "owner"
+   ```
+3. `node-cron` har daqiqada: bron boshlanishidan 1 soat oldin mijozga eslatma (bir marta).
+
+| Method | URL | Javob |
+|---|---|---|
+| POST | `/api/telegram/link-code` | `201` `{ code, deepLink, expiresAt }` |
+| GET | `/api/telegram/status` | `{ linked, botUsername }` |
+| DELETE | `/api/telegram/link` | `200` uzildi · `404` ulanmagan |
+| POST | `/api/telegram/test` | test xabar · `409` ulanmagan |
+| POST | `/api/telegram/webhook` | Telegram uchun (`x-telegram-bot-api-secret-token`) |
+
+Hammasi (webhook'dan tashqari) `Authorization: Bearer <accessToken>` talab qiladi.
