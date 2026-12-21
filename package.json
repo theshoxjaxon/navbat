@@ -9,16 +9,19 @@
     "lint": "eslint",
     "server": "node --env-file-if-exists=.env server/index.mjs",
     "migrate": "node --env-file-if-exists=.env server/migrate.mjs",
-    "test:server": "node --env-file-if-exists=.env --test \"server/**/*.test.mjs\""
+    "test:server": "node --env-file-if-exists=.env --test \"server/**/*.test.mjs\"",
+    "db:seed": "node --env-file-if-exists=.env scripts/db-seed.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "chart.js": "^4.6.3",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "next": "16.5.3",
     "node-cron": "^4.6.0",
     "pg": "^8.23.1",
     "react": "19.3.1",
+    "react-chartjs-2": "^6.0.2",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
