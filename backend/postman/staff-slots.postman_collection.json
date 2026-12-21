@@ -1,0 +1,121 @@
+{
+  "info": {
+    "_postman_id": "80f46b73-bae5-4b79-ae78-1d275862ab22",
+    "name": "Navbat — Staff slots",
+    "description": "Проверка расчёта доступных слотов и ожидаемых HTTP-ошибок.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api" },
+    { "key": "staffId", "value": "1" },
+    { "key": "serviceId", "value": "1" },
+    { "key": "date", "value": "2026-12-22" }
+  ],
+  "item": [
+    {
+      "name": "200 — свободные слоты",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/staff/{{staffId}}/slots?date={{date}}&serviceId={{serviceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns an array of HH:mm slots', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const slots = pm.response.json();",
+              "  pm.expect(slots).to.be.an('array');",
+              "  slots.forEach((slot) => pm.expect(slot).to.match(/^([01]\\d|2[0-3]):[0-5]\\d$/));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 — некорректная дата",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/staff/{{staffId}}/slots?date=2026-02-30&serviceId={{serviceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects invalid calendar date', function () {",
+              "  pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 — serviceId не число",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/staff/{{staffId}}/slots?date={{date}}&serviceId=abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects invalid service id', function () {",
+              "  pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 — несуществующий сотрудник",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/staff/999999/slots?date={{date}}&serviceId={{serviceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns not found', function () {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "401 — mock auth выключен",
+      "description": "Для проверки временно установите MOCK_AUTH_ENABLED=false и перезапустите API.",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/staff/{{staffId}}/slots?date={{date}}&serviceId={{serviceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('requires authentication when mock auth is disabled', function () {",
+              "  pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

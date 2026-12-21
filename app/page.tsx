@@ -137,6 +137,10 @@ export default function Home() {
             Bizneslarni ko‘rish
             <span aria-hidden="true">↗</span>
           </a>
+          <Link className="header-link" href="/booking">
+            Vaqt tanlash
+            <span aria-hidden="true">↗</span>
+          </Link>
         </div>
       </header>
 
